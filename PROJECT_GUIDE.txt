@@ -1,0 +1,47 @@
+Autonomous Document Agent
+=========================
+
+What this project does
+----------------------
+This project is a FastAPI-based autonomous AI agent that accepts a natural-language request and generates a polished Microsoft Word (.docx) document.
+
+It works in three stages:
+1. Planning: the agent decides what kind of document to create and builds a TODO list.
+2. Execution: it writes each section of the document.
+3. Rendering: it saves a .docx file in the output folder and returns a download link.
+
+Main folders
+-----------
+- app/: core Python code for the agent, API, planning, execution, and document generation.
+- frontend/: a simple browser UI for sending requests and viewing results.
+- output/: generated Word documents are saved here.
+- tests/: regression tests for the API and document workflow.
+
+How to run
+----------
+1. Activate the virtual environment:
+   .\.venv\Scripts\activate
+2. Start the server:
+   py -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+3. Open the browser UI:
+   http://127.0.0.1:8000/
+4. Or use the API directly:
+   POST /agent with JSON body {"request": "..."}
+
+Example request
+---------------
+{"request":"Create a business proposal to sell our analytics platform to a mid-size retail chain"}
+
+Example output
+--------------
+- A generated .docx file in the output folder
+- A JSON response including the plan, document title, and document download URL
+
+Engineering improvement
+-----------------------
+The agent includes retry and fallback logic so that if the LLM is unavailable, it still generates a valid document using deterministic fallback content.
+
+Sample demo flow
+----------------
+- Standard request: create a business proposal for a retail analytics platform
+- Complex request: create a project plan for an ambiguous, budget-constrained quarter

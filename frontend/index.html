@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Autonomous Document Agent</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f5f7fb;
+      color: #1f2937;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 40px auto;
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      color: #1f4e79;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 110px;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      margin-top: 10px;
+    }
+
+    button {
+      margin-top: 12px;
+      padding: 10px 16px;
+      background: #1f4e79;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+
+    .result {
+      margin-top: 20px;
+    }
+
+    .pill {
+      display: inline-block;
+      margin: 4px 6px 0 0;
+      padding: 5px 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Autonomous Document Agent</h1>
+    <p>Describe a business or technical request. The agent will create a plan, draft the document, and return a
+      downloadable Word file.</p>
+
+    <label for="request">Request</label>
+    <textarea id="request"
+      placeholder="Example: Create a business proposal to sell our analytics platform to a mid-size retail chain"></textarea>
+    <button onclick="submitRequest()">Generate Document</button>
+
+    <div id="result" class="result"></div>
+  </div>
+
+  <script>
+    async function submitRequest() {
+      const request = document.getElementById('request').value.trim();
+      const result = document.getElementById('result');
+      if (!request) {
+        result.innerHTML = '<p>Please enter a request.</p>';
+        return;
+      }
+
+      result.innerHTML = '<p>Generating document...</p>';
+      try {
+        const response = await fetch('/agent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ request })
+        });
+        const data = await response.json();
+        const todos = (data.todo_list || []).map(item => `<span class="pill">${item.section}</span>`).join('');
+        result.innerHTML = `
+            <h3>${data.document_title}</h3>
+            <p>${data.summary}</p>
+            <p><strong>Planner:</strong> ${data.planner}</p>
+            <p><strong>Plan steps:</strong> ${todos}</p>
+            <p><a href="${data.document_url}" target="_blank">Download Word document</a></p>
+            <pre>${JSON.stringify(data, null, 2)}</pre>
+          `;
+      } catch (err) {
+        result.innerHTML = '<p>Request failed. Please try again.</p>';
+      }
+    }
+  </script>
+</body>
+
+</html>
